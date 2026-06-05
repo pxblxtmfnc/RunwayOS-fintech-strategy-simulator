@@ -1,0 +1,28 @@
+[project]
+name = "runwayos"
+version = "0.1.0"
+description = "A fintech strategy simulator for subscription-based businesses."
+requires-python = ">=3.14"
+dependencies = [
+    "pandas",
+    "numpy",
+    "pydantic",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = []

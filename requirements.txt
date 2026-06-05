@@ -1,0 +1,8 @@
+# Runtime dependencies
+pandas
+numpy
+pydantic
+
+# Development dependencies
+pytest
+ruff
