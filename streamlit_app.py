@@ -15,20 +15,78 @@ from src.engine.scenarios import compare_scenarios, get_demo_scenarios
 from src.strategy.memo import generate_strategy_memo
 from src.strategy.rules import generate_strategy_insights
 from src.ui.components import (
-    render_company_overview,
+    render_forecast_charts,
     render_forecast_table,
+    render_hero,
     render_key_metrics,
+    render_scenario_charts,
     render_scenario_comparison,
+    render_sidebar,
     render_strategy_insights,
     render_strategy_memo,
 )
 
 st.set_page_config(
     page_title="RunwayOS — Fintech Strategy Simulator",
+    page_icon="📊",
     layout="wide",
 )
 
-st.title("RunwayOS — Fintech Strategy Simulator")
+st.markdown(
+    """
+<style>
+.kpi-card {
+    background: #f8f9fc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+}
+.kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+.kpi-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e293b;
+}
+.hero-title {
+    font-size: 34px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+.hero-subtitle {
+    font-size: 17px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 6px;
+}
+.hero-tagline {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 0;
+}
+.memo-block {
+    background: #f8f9fc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 24px 28px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    color: #1e293b;
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
 
 inputs = get_demo_business_inputs()
 forecast = generate_monthly_forecast(inputs)
@@ -44,38 +102,40 @@ ltv_to_cac = calculate_ltv_to_cac(inputs)
 cac_payback = calculate_cac_payback_period(inputs)
 ending_cash = float(forecast["ending_cash"].iloc[-1])
 
-st.divider()
-
-render_company_overview(
+render_sidebar(
     company_name=inputs.company_name,
-    starting_cash=inputs.starting_cash,
-    starting_customers=inputs.starting_customers,
     projection_months=inputs.projection_months,
 )
 
+render_hero()
+
 st.divider()
 
-render_key_metrics(
-    runway=runway,
-    funding_required=funding_required,
-    sustainable_break_even=sustainable_be,
-    ltv_to_cac=ltv_to_cac,
-    cac_payback=cac_payback,
-    ending_cash=ending_cash,
+tab_overview, tab_forecast, tab_scenarios, tab_memo = st.tabs(
+    ["Overview", "Forecast", "Scenarios", "Strategy Memo"]
 )
 
-st.divider()
+with tab_overview:
+    render_key_metrics(
+        runway=runway,
+        funding_required=funding_required,
+        sustainable_break_even=sustainable_be,
+        ltv_to_cac=ltv_to_cac,
+        cac_payback=cac_payback,
+        ending_cash=ending_cash,
+    )
+    st.markdown("---")
+    render_strategy_insights(insights)
 
-render_forecast_table(forecast)
+with tab_forecast:
+    render_forecast_charts(forecast)
+    st.markdown("---")
+    render_forecast_table(forecast)
 
-st.divider()
+with tab_scenarios:
+    render_scenario_comparison(comparison)
+    st.markdown("---")
+    render_scenario_charts(comparison)
 
-render_scenario_comparison(comparison)
-
-st.divider()
-
-render_strategy_insights(insights)
-
-st.divider()
-
-render_strategy_memo(memo)
+with tab_memo:
+    render_strategy_memo(memo)
