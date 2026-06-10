@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from src.domain.models import BusinessInputs
 from src.ui.charts import (
+    build_cumulative_performance_chart,
     cash_runway_chart,
     customer_growth_chart,
     revenue_and_operating_result_chart,
@@ -235,7 +236,7 @@ def render_key_metrics(
 
 
 def render_forecast_charts(forecast: pd.DataFrame) -> None:
-    """Render cash runway, revenue, and customer growth charts."""
+    """Render cash runway, revenue, customer growth, and cumulative charts."""
     st.subheader("Forecast Charts")
     col1, col2 = st.columns(2)
     with col1:
@@ -244,7 +245,13 @@ def render_forecast_charts(forecast: pd.DataFrame) -> None:
         st.plotly_chart(
             revenue_and_operating_result_chart(forecast), width="stretch"
         )
-    st.plotly_chart(customer_growth_chart(forecast), width="stretch")
+    col3, col4 = st.columns(2)
+    with col3:
+        st.plotly_chart(customer_growth_chart(forecast), width="stretch")
+    with col4:
+        st.plotly_chart(
+            build_cumulative_performance_chart(forecast), width="stretch"
+        )
 
 
 def render_forecast_table(forecast: pd.DataFrame, rows: int = 12) -> None:

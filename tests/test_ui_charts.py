@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import pytest
 
 from src.ui.charts import (
+    build_cumulative_performance_chart,
     cash_runway_chart,
     customer_growth_chart,
     revenue_and_operating_result_chart,
@@ -82,6 +83,36 @@ class TestCustomerGrowthChart:
     def test_y_is_ending_customers(self, sample_forecast):
         fig = customer_growth_chart(sample_forecast)
         assert list(fig.data[0].y) == [100, 105, 110]
+
+
+class TestBuildCumulativePerformanceChart:
+    def test_returns_figure(self, sample_forecast):
+        fig = build_cumulative_performance_chart(sample_forecast)
+        assert isinstance(fig, go.Figure)
+
+    def test_has_two_traces(self, sample_forecast):
+        fig = build_cumulative_performance_chart(sample_forecast)
+        assert len(fig.data) == 2
+
+    def test_trace_names(self, sample_forecast):
+        fig = build_cumulative_performance_chart(sample_forecast)
+        names = {t.name for t in fig.data}
+        assert names == {"Cumulative Revenue", "Cumulative Op. Result"}
+
+    def test_cumulative_revenue_values(self, sample_forecast):
+        fig = build_cumulative_performance_chart(sample_forecast)
+        revenue_trace = next(t for t in fig.data if t.name == "Cumulative Revenue")
+        assert list(revenue_trace.y) == [20_000.0, 41_000.0, 63_000.0]
+
+    def test_cumulative_operating_result_values(self, sample_forecast):
+        fig = build_cumulative_performance_chart(sample_forecast)
+        op_trace = next(t for t in fig.data if t.name == "Cumulative Op. Result")
+        assert list(op_trace.y) == [-5_000.0, -9_000.0, -12_000.0]
+
+    def test_x_is_month(self, sample_forecast):
+        fig = build_cumulative_performance_chart(sample_forecast)
+        for trace in fig.data:
+            assert list(trace.x) == [1, 2, 3]
 
 
 class TestScenarioEndingCashChart:

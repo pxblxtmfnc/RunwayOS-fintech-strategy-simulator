@@ -89,6 +89,44 @@ def customer_growth_chart(forecast: pd.DataFrame) -> go.Figure:
     return fig
 
 
+def build_cumulative_performance_chart(forecast: pd.DataFrame) -> go.Figure:
+    """Line chart of cumulative revenue and cumulative operating result."""
+    cumulative_revenue = forecast["revenue"].cumsum()
+    cumulative_operating_result = forecast["operating_result"].cumsum()
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=forecast["month"],
+            y=cumulative_revenue,
+            mode="lines+markers",
+            name="Cumulative Revenue",
+            line=dict(color="#10b981", width=2),
+            marker=dict(size=5),
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=forecast["month"],
+            y=cumulative_operating_result,
+            mode="lines+markers",
+            name="Cumulative Op. Result",
+            line=dict(color="#f59e0b", width=2, dash="dot"),
+            marker=dict(size=5),
+        )
+    )
+    fig.update_layout(
+        title=dict(
+            text="Cumulative Revenue & Operating Result",
+            font=dict(size=15, color="#0f172a"),
+        ),
+        xaxis_title="Month",
+        yaxis_title="Cumulative Amount ($)",
+        **_LAYOUT_DEFAULTS,
+    )
+    return fig
+
+
 def scenario_ending_cash_chart(comparison: pd.DataFrame) -> go.Figure:
     """Bar chart comparing ending cash across scenarios."""
     fig = go.Figure()
