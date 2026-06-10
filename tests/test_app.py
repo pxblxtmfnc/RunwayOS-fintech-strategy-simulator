@@ -157,3 +157,17 @@ def test_main_scenario_comparison_smoke(capsys):
         "Stress Case",
     ):
         assert expected in output, f"Expected string not found in output: {expected!r}"
+
+
+def test_main_strategy_insights_smoke(capsys):
+    """Strategic Insights section must appear with all key scenario names."""
+    main()
+    output = capsys.readouterr().out
+    for expected in (
+        "Strategic Insights",
+        "Base Case",
+        "Retention Improvement",
+        "Growth Push",
+        "Stress Case",
+    ):
+        assert expected in output, f"Expected string not found in output: {expected!r}"

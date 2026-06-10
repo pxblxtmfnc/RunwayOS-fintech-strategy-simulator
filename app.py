@@ -18,6 +18,7 @@ from src.engine.metrics import (
     calculate_sustainable_break_even,
 )
 from src.engine.scenarios import compare_scenarios, get_demo_scenarios
+from src.strategy.rules import generate_strategy_insights
 
 _DIVIDER = "=" * 60
 
@@ -116,6 +117,23 @@ def _print_scenario_comparison(inputs: BusinessInputs) -> None:
     print(_DIVIDER)
 
 
+def _print_strategy_insights(inputs: BusinessInputs) -> None:
+    """Print rule-based strategic insights derived from the scenario comparison."""
+    scenarios = get_demo_scenarios()
+    comparison = compare_scenarios(inputs, scenarios)
+    insights = generate_strategy_insights(comparison)
+
+    print(_DIVIDER)
+    print("Strategic Insights")
+    print(_DIVIDER)
+    print()
+    for i, insight in enumerate(insights, start=1):
+        print(f"  {i}. {insight}")
+    print()
+    print(_DIVIDER)
+    print()
+
+
 def main() -> None:
     """Load NovaPay demo data, generate forecast, and print terminal summary."""
     inputs = get_demo_business_inputs()
@@ -182,6 +200,7 @@ def main() -> None:
     print()
 
     _print_scenario_comparison(inputs)
+    _print_strategy_insights(inputs)
 
 
 if __name__ == "__main__":
