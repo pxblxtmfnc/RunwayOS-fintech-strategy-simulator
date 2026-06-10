@@ -1,6 +1,7 @@
 """Terminal entry point for RunwayOS — Fintech Strategy Simulator."""
 
 from src.data.demo import get_demo_business_inputs
+from src.domain.models import BusinessInputs
 from src.engine.forecast import generate_monthly_forecast
 from src.engine.metrics import (
     calculate_arr,
@@ -16,6 +17,7 @@ from src.engine.metrics import (
     calculate_runway,
     calculate_sustainable_break_even,
 )
+from src.engine.scenarios import compare_scenarios, get_demo_scenarios
 
 _DIVIDER = "=" * 60
 
@@ -46,6 +48,72 @@ def _fmt_float_or_na(value: float | None, unit: str = "") -> str:
     if value is None:
         return "N/A"
     return f"{value:,.2f}{unit}"
+
+
+def _fmt_ratio(value: float | None) -> str:
+    """Return a ratio formatted as '4.68x', or 'N/A' for None."""
+    if value is None:
+        return "N/A"
+    return f"{value:.2f}x"
+
+
+def _nan_to_none(value: object) -> float | None:
+    """Return None if value is None or NaN (pandas float columns store None as NaN)."""
+    if value is None:
+        return None
+    try:
+        f = float(value)  # type: ignore[arg-type]
+        return None if f != f else f  # NaN != NaN
+    except (TypeError, ValueError):
+        return None
+
+
+def _int_or_none(value: object) -> int | None:
+    """Return int if value is a finite number, else None (handles pandas NaN)."""
+    if value is None:
+        return None
+    try:
+        f = float(value)  # type: ignore[arg-type]
+        return None if f != f else int(f)  # NaN != NaN
+    except (TypeError, ValueError):
+        return None
+
+
+def _print_scenario_comparison(inputs: BusinessInputs) -> None:
+    """Print the built-in scenario comparison table to the terminal."""
+    scenarios = get_demo_scenarios()
+    comparison = compare_scenarios(inputs, scenarios)
+
+    print(_DIVIDER)
+    print("Scenario Comparison")
+    print(_DIVIDER)
+
+    for _, row in comparison.iterrows():
+        runway = _fmt_month_or(_int_or_none(row["runway_month"]), "Exceeds horizon")
+        be = _fmt_month_or(
+            _int_or_none(row["sustainable_break_even_month"]), "Not reached"
+        )
+        funding = _fmt_currency(float(row["funding_required"]))
+        cash = _fmt_currency(float(row["ending_cash"]))
+        customers = f"{float(row['ending_customers']):,.0f}"
+        cum_rev = _fmt_currency(float(row["cumulative_revenue"]))
+        ltv_cac = _fmt_ratio(_nan_to_none(row["ltv_to_cac"]))
+        payback = _fmt_float_or_na(_nan_to_none(row["cac_payback_period"]), " months")
+
+        print()
+        print(f"  {row['scenario']}")
+        print(f"  Description:            {row['description']}")
+        print(f"  Runway:                 {runway}")
+        print(f"  Sustainable break-even: {be}")
+        print(f"  Funding required:       {funding}")
+        print(f"  Ending cash:            {cash}")
+        print(f"  Ending customers:       {customers}")
+        print(f"  Cumulative revenue:     {cum_rev}")
+        print(f"  LTV/CAC:                {ltv_cac}")
+        print(f"  CAC payback:            {payback}")
+        print()
+
+    print(_DIVIDER)
 
 
 def main() -> None:
@@ -111,6 +179,9 @@ def main() -> None:
     print(f"Cumulative operating result: {final_cum_op}")
     print()
     print(_DIVIDER)
+    print()
+
+    _print_scenario_comparison(inputs)
 
 
 if __name__ == "__main__":

@@ -137,3 +137,23 @@ def test_fmt_optional_currency_formats_positive_value():
 
 def test_fmt_optional_currency_formats_negative_value():
     assert _fmt_optional_currency(-5_000.0) == "-$5,000.00"
+
+
+# ---------------------------------------------------------------------------
+# Scenario comparison section
+# ---------------------------------------------------------------------------
+
+
+def test_main_scenario_comparison_smoke(capsys):
+    """main() must complete without raising and include the comparison section."""
+    main()
+    output = capsys.readouterr().out
+    for expected in (
+        "RunwayOS",
+        "NovaPay Analytics",
+        "Scenario Comparison",
+        "Base Case",
+        "Retention Improvement",
+        "Stress Case",
+    ):
+        assert expected in output, f"Expected string not found in output: {expected!r}"
