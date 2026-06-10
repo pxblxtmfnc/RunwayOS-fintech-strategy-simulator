@@ -2,6 +2,8 @@
 
 **A fintech strategy simulator for subscription-based businesses.**
 
+[Live Demo](https://runwayos.streamlit.app/) · [Deployment Guide](docs/deployment.md)
+
 RunwayOS models the financial trajectory of a subscription fintech — forecasting monthly performance, comparing strategic scenarios, surfacing risks and opportunities, and generating a structured strategy memo. It is designed as a portfolio-quality tool for founders, strategy teams, and venture professionals who want to reason rigorously about unit economics and runway.
 
 > **Disclaimer:** RunwayOS is an educational simulation tool. It does not constitute financial advice.
@@ -126,9 +128,11 @@ Prints the NovaPay Analytics forecast to the terminal — monthly results, unit 
 
 ## Deployment
 
-RunwayOS can be deployed publicly on Streamlit Community Cloud in a few minutes, directly from this GitHub repository — no build steps, no secrets, no environment variables required.
+RunwayOS is deployed on Streamlit Community Cloud and can be accessed here:
 
-See [docs/deployment.md](docs/deployment.md) for the full deployment guide, post-deployment checklist, and troubleshooting notes.
+https://runwayos.streamlit.app/
+
+To deploy your own instance, see [docs/deployment.md](docs/deployment.md) for the full deployment guide, post-deployment checklist, and troubleshooting notes.
 
 ---
 
