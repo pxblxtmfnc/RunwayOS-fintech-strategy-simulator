@@ -171,3 +171,10 @@ def test_main_strategy_insights_smoke(capsys):
         "Stress Case",
     ):
         assert expected in output, f"Expected string not found in output: {expected!r}"
+
+
+def test_main_strategy_memo_smoke(capsys):
+    """Strategy Memo section must appear in terminal output."""
+    main()
+    output = capsys.readouterr().out
+    assert "Strategy Memo" in output
