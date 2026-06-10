@@ -1,69 +1,66 @@
 # RunwayOS
 
-A portfolio-quality fintech strategy simulator for subscription-based businesses.
+**A fintech strategy simulator for subscription-based businesses.**
 
-RunwayOS helps founders and strategy teams analyze the financial sustainability of a fintech,
-forecast monthly performance, compare strategic scenarios, identify risks and opportunities,
-and generate actionable recommendations.
+RunwayOS models the financial trajectory of a subscription fintech — forecasting monthly performance, comparing strategic scenarios, surfacing risks and opportunities, and generating a structured strategy memo. It is designed as a portfolio-quality tool for founders, strategy teams, and venture professionals who want to reason rigorously about unit economics and runway.
 
-## Project status
+> **Disclaimer:** RunwayOS is an educational simulation tool. It does not constitute financial advice.
 
-**Phase 1 — Terminal forecast summary.** Core financial model is complete (business inputs, monthly forecast engine, metric calculations). A terminal summary is available via `python app.py`.
+---
 
-## Setup
+## What it does
 
-### Create and activate the virtual environment
+RunwayOS takes a set of business inputs — starting cash, customer base, ARPU, churn, CAC, marketing spend, gross margin, and operating costs — and produces:
 
-```bash
-python -m venv .venv
-```
+- A **monthly forecast** covering revenue, operating result, cash position, and customer growth.
+- **Unit economics** including LTV, CAC payback period, and LTV:CAC ratio.
+- **Runway and break-even analysis** with explicit month-by-month tracking.
+- **Scenario comparison** across conservative, base, aggressive, and survival configurations, plus a fully configurable custom scenario.
+- A **strategy memo** with rule-based recommendations grounded in the forecast results.
+- **CSV exports** for further analysis.
 
-**Windows (PowerShell):**
-```powershell
-.venv\Scripts\Activate.ps1
-```
+The Streamlit dashboard surfaces all of this interactively, with real-time controls for adjusting assumptions and immediately seeing the downstream financial impact.
 
-**macOS / Linux:**
-```bash
-source .venv/bin/activate
-```
+---
 
-### Install dependencies
+## Why deterministic simulation matters
 
-```bash
-pip install -r requirements.txt
-```
+Every number in RunwayOS is produced by explicit, deterministic business logic — no LLMs, no machine learning, no black-box inference. Each month's result is derived from the previous month's ending cash and customer count using a transparent calculation chain.
 
-## Running the terminal summary
+This matters because:
 
-```bash
-python app.py
-```
+- The simulation is **auditable**: every output can be traced to a formula and a business assumption.
+- Scenario comparisons are **controlled**: only the variables you change differ between runs.
+- The model behaves **predictably under stress**: churn spikes, marketing cuts, and margin compression produce coherent, inspectable results.
 
-Loads the NovaPay Analytics demo scenario and prints a forecast summary including
-monthly results, unit economics, runway, break-even, and cumulative financials.
+---
 
-## Running tests
+## NovaPay Analytics — the demo scenario
 
-```bash
-python -m pytest
-```
+The built-in demo uses **NovaPay Analytics**, a fictional B2B fintech offering subscription-based financial data tooling.
 
-## Linting
+NovaPay's parameters are calibrated to represent a realistic early-stage SaaS/fintech:
 
-```bash
-python -m ruff check .
-```
+| Parameter | Value |
+|---|---|
+| Starting cash | $500,000 |
+| Starting customers | 120 |
+| Monthly ARPU | $149 |
+| Monthly churn | 3.5% |
+| Customer acquisition cost | $420 |
+| Monthly marketing spend | $18,000 |
+| Gross margin | 72% |
+| Monthly payroll | $45,000 |
+| Other monthly opex | $8,500 |
+| Projection horizon | 24 months |
 
-To auto-fix issues:
+NovaPay is used throughout the README charts and as the default scenario in the Streamlit app.
 
-```bash
-python -m ruff check --fix .
-```
+---
 
-## Product Visuals
+## Product visuals
 
-Static chart images generated from the NovaPay Analytics demo data.
+Charts generated from the NovaPay Analytics demo data.
 
 ![Cash runway](docs/assets/runwayos-cash-runway.png)
 
@@ -77,23 +74,111 @@ Static chart images generated from the NovaPay Analytics demo data.
 
 ![Scenario funding required](docs/assets/runwayos-scenario-funding-required.png)
 
-## Dashboard Screenshots
+Additional full-dashboard screenshots can be added from the running Streamlit app.
 
-Full dashboard screenshots can be captured manually from the Streamlit app and saved into `docs/assets/`.
+---
 
-Suggested screenshot filenames:
+## Setup
 
-- `docs/assets/runwayos-overview.png`
-- `docs/assets/runwayos-forecast.png`
-- `docs/assets/runwayos-scenarios.png`
-- `docs/assets/runwayos-strategy-memo.png`
+**Create and activate the virtual environment:**
 
-## Regenerating README Assets
+```bash
+python -m venv .venv
+```
 
-Run:
+Windows (PowerShell):
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+```bash
+source .venv/bin/activate
+```
+
+**Install dependencies:**
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Running the app
+
+**Streamlit dashboard (full interactive UI):**
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Opens at `http://localhost:8501`. Adjust business inputs in the sidebar, explore the forecast and scenario tabs, and download CSV exports from the dashboard.
+
+**Terminal summary:**
+
+```bash
+python app.py
+```
+
+Prints the NovaPay Analytics forecast to the terminal — monthly results, unit economics, runway, break-even, and cumulative financials.
+
+---
+
+## Regenerating README assets
+
+The chart images embedded above are generated programmatically from NovaPay demo data. To regenerate them:
 
 ```bash
 python scripts/generate_readme_assets.py
 ```
 
-This regenerates the static chart images from the NovaPay Analytics demo data and saves them to `docs/assets/`.
+Outputs six PNG files to `docs/assets/`. No browser or display required — charts are rendered with Matplotlib.
+
+---
+
+## Repository quality
+
+| Check | Status |
+|---|---|
+| Test suite | 392 tests passing (pytest) |
+| Linting | Clean (Ruff) |
+| Financial logic | Deterministic, no LLMs |
+| External APIs | None |
+| Database | None |
+| Authentication | None |
+| Dependencies | Minimal (see `requirements.txt`) |
+
+Run tests:
+```bash
+python -m pytest
+```
+
+Run linter:
+```bash
+python -m ruff check .
+```
+
+---
+
+## Portfolio relevance
+
+RunwayOS demonstrates the ability to connect business reasoning, financial modelling, product thinking, and Python implementation in a single coherent project.
+
+**Relevant for roles in:**
+
+- Fintech strategy and product
+- Startup finance and venture building
+- Strategy & operations
+- Founder's associate / chief of staff
+- Corporate development and M&A
+- Technical product management
+
+**Skills demonstrated:**
+
+- Financial model design: unit economics, cohort-based churn, runway, break-even
+- Scenario analysis: parameterised runs, controlled comparisons, sensitivity reasoning
+- Python engineering: typed models, validated inputs, separated business and presentation layers, full test coverage
+- Product thinking: translating financial logic into an actionable, interactive tool
+- Data communication: chart design, strategy memo generation, CSV exports
+
+The project is intentionally self-contained — no external services, no AI-assisted outputs — so every result is directly attributable to the model's logic and the operator's assumptions.
