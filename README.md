@@ -8,7 +8,7 @@ and generate actionable recommendations.
 
 ## Project status
 
-**Phase 0 — Repository foundation.** Core package structure is in place. No business logic or UI has been implemented yet.
+**Phase 1 — Terminal forecast summary.** Core financial model is complete (business inputs, monthly forecast engine, metric calculations). A terminal summary is available via `python app.py`.
 
 ## Setup
 
@@ -33,6 +33,15 @@ source .venv/bin/activate
 ```bash
 pip install -r requirements.txt
 ```
+
+## Running the terminal summary
+
+```bash
+python app.py
+```
+
+Loads the NovaPay Analytics demo scenario and prints a forecast summary including
+monthly results, unit economics, runway, break-even, and cumulative financials.
 
 ## Running tests
 
