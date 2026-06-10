@@ -124,6 +124,14 @@ Prints the NovaPay Analytics forecast to the terminal — monthly results, unit 
 
 ---
 
+## Deployment
+
+RunwayOS can be deployed publicly on Streamlit Community Cloud in a few minutes, directly from this GitHub repository — no build steps, no secrets, no environment variables required.
+
+See [docs/deployment.md](docs/deployment.md) for the full deployment guide, post-deployment checklist, and troubleshooting notes.
+
+---
+
 ## Regenerating README assets
 
 The chart images embedded above are generated programmatically from NovaPay demo data. To regenerate them:
