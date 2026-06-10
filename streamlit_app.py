@@ -88,7 +88,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-inputs = get_demo_business_inputs()
+defaults = get_demo_business_inputs()
+inputs = render_sidebar(defaults)
+if inputs is None:
+    st.stop()
+
 forecast = generate_monthly_forecast(inputs)
 scenarios = get_demo_scenarios()
 comparison = compare_scenarios(inputs, scenarios)
@@ -101,11 +105,6 @@ sustainable_be = calculate_sustainable_break_even(forecast)
 ltv_to_cac = calculate_ltv_to_cac(inputs)
 cac_payback = calculate_cac_payback_period(inputs)
 ending_cash = float(forecast["ending_cash"].iloc[-1])
-
-render_sidebar(
-    company_name=inputs.company_name,
-    projection_months=inputs.projection_months,
-)
 
 render_hero()
 

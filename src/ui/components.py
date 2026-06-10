@@ -4,7 +4,9 @@ import html
 
 import pandas as pd
 import streamlit as st
+from pydantic import ValidationError
 
+from src.domain.models import BusinessInputs
 from src.ui.charts import (
     cash_runway_chart,
     customer_growth_chart,
@@ -22,19 +24,150 @@ from src.ui.formatting import (
 )
 
 
-def render_sidebar(company_name: str, projection_months: int) -> None:
-    """Render sidebar with project identity and forecast context."""
+def build_business_inputs(
+    company_name: str,
+    starting_cash: float,
+    starting_customers: int,
+    monthly_arpu: float,
+    churn_pct: float,
+    cac: float,
+    monthly_marketing_spend: float,
+    gross_margin_pct: float,
+    monthly_payroll: float,
+    other_monthly_opex: float,
+    projection_months: int,
+) -> BusinessInputs:
+    """Build a validated BusinessInputs from sidebar values.
+
+    churn_pct and gross_margin_pct are expressed as percentages (0–100)
+    and are converted to fractions (0–1) before validation.
+    """
+    return BusinessInputs(
+        company_name=company_name,
+        starting_cash=starting_cash,
+        starting_customers=starting_customers,
+        monthly_arpu=monthly_arpu,
+        monthly_churn=churn_pct / 100.0,
+        cac=cac,
+        monthly_marketing_spend=monthly_marketing_spend,
+        gross_margin=gross_margin_pct / 100.0,
+        monthly_payroll=monthly_payroll,
+        other_monthly_opex=other_monthly_opex,
+        projection_months=projection_months,
+    )
+
+
+def render_sidebar(defaults: BusinessInputs) -> BusinessInputs | None:
+    """Render sidebar with editable business inputs.
+
+    Returns a validated BusinessInputs built from widget values,
+    or None (after showing st.error) if validation fails.
+    """
     with st.sidebar:
         st.markdown("## RunwayOS")
         st.markdown("*Fintech Strategy Simulator*")
         st.divider()
-        st.markdown(f"**Company**  \n{company_name}")
-        st.markdown(f"**Forecast Horizon**  \n{projection_months} months")
+
+        company_name = st.text_input("Company Name", value=defaults.company_name)
+        projection_months = st.number_input(
+            "Projection Months",
+            min_value=1,
+            max_value=120,
+            value=defaults.projection_months,
+            step=1,
+        )
+
+        st.divider()
+        st.markdown("**Financial Inputs**")
+
+        starting_cash = st.number_input(
+            "Starting Cash ($)",
+            min_value=0.0,
+            value=defaults.starting_cash,
+            step=10_000.0,
+            format="%.2f",
+        )
+        starting_customers = st.number_input(
+            "Starting Customers",
+            min_value=0,
+            value=defaults.starting_customers,
+            step=10,
+        )
+        monthly_arpu = st.number_input(
+            "Monthly ARPU ($)",
+            min_value=0.0,
+            value=defaults.monthly_arpu,
+            step=10.0,
+            format="%.2f",
+        )
+        churn_pct = st.number_input(
+            "Monthly Churn (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=round(defaults.monthly_churn * 100, 4),
+            step=0.1,
+            format="%.1f",
+        )
+        cac = st.number_input(
+            "CAC ($)",
+            min_value=0.01,
+            value=defaults.cac,
+            step=100.0,
+            format="%.2f",
+        )
+        monthly_marketing_spend = st.number_input(
+            "Monthly Marketing Spend ($)",
+            min_value=0.0,
+            value=defaults.monthly_marketing_spend,
+            step=1_000.0,
+            format="%.2f",
+        )
+        gross_margin_pct = st.number_input(
+            "Gross Margin (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=round(defaults.gross_margin * 100, 4),
+            step=1.0,
+            format="%.1f",
+        )
+        monthly_payroll = st.number_input(
+            "Monthly Payroll ($)",
+            min_value=0.0,
+            value=defaults.monthly_payroll,
+            step=1_000.0,
+            format="%.2f",
+        )
+        other_monthly_opex = st.number_input(
+            "Other Monthly OpEx ($)",
+            min_value=0.0,
+            value=defaults.other_monthly_opex,
+            step=1_000.0,
+            format="%.2f",
+        )
+
         st.divider()
         st.caption(
             "Model subscription-based fintech financials, compare strategic "
             "scenarios, and surface actionable recommendations."
         )
+
+    try:
+        return build_business_inputs(
+            company_name=company_name,
+            starting_cash=float(starting_cash),
+            starting_customers=int(starting_customers),
+            monthly_arpu=float(monthly_arpu),
+            churn_pct=float(churn_pct),
+            cac=float(cac),
+            monthly_marketing_spend=float(monthly_marketing_spend),
+            gross_margin_pct=float(gross_margin_pct),
+            monthly_payroll=float(monthly_payroll),
+            other_monthly_opex=float(other_monthly_opex),
+            projection_months=int(projection_months),
+        )
+    except ValidationError as exc:
+        st.error(f"Invalid inputs: {exc.errors()[0]['msg']}")
+        return None
 
 
 def render_hero() -> None:
@@ -106,12 +239,12 @@ def render_forecast_charts(forecast: pd.DataFrame) -> None:
     st.subheader("Forecast Charts")
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(cash_runway_chart(forecast), use_container_width=True)
+        st.plotly_chart(cash_runway_chart(forecast), width="stretch")
     with col2:
         st.plotly_chart(
-            revenue_and_operating_result_chart(forecast), use_container_width=True
+            revenue_and_operating_result_chart(forecast), width="stretch"
         )
-    st.plotly_chart(customer_growth_chart(forecast), use_container_width=True)
+    st.plotly_chart(customer_growth_chart(forecast), width="stretch")
 
 
 def render_forecast_table(forecast: pd.DataFrame, rows: int = 12) -> None:
@@ -150,7 +283,7 @@ def render_forecast_table(forecast: pd.DataFrame, rows: int = 12) -> None:
 
     st.dataframe(
         preview.style.format(format_dict),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -181,7 +314,7 @@ def render_scenario_comparison(comparison: pd.DataFrame) -> None:
         lambda v: fmt_float_or_na(nan_to_none(v), " mo")
     )
 
-    st.dataframe(display, use_container_width=True, hide_index=True)
+    st.dataframe(display, width="stretch", hide_index=True)
 
 
 def render_scenario_charts(comparison: pd.DataFrame) -> None:
@@ -189,11 +322,11 @@ def render_scenario_charts(comparison: pd.DataFrame) -> None:
     col1, col2 = st.columns(2)
     with col1:
         st.plotly_chart(
-            scenario_ending_cash_chart(comparison), use_container_width=True
+            scenario_ending_cash_chart(comparison), width="stretch"
         )
     with col2:
         st.plotly_chart(
-            scenario_funding_required_chart(comparison), use_container_width=True
+            scenario_funding_required_chart(comparison), width="stretch"
         )
 
 
