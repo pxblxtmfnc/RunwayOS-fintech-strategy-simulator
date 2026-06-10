@@ -182,7 +182,7 @@ def main() -> None:
     print("--- Unit Economics ---")
     print(f"Customer lifetime:     {_fmt_float_or_na(customer_lifetime, ' months')}")
     print(f"LTV:                   {_fmt_optional_currency(ltv)}")
-    print(f"LTV/CAC:               {_fmt_float_or_na(ltv_to_cac)}")
+    print(f"LTV/CAC:               {_fmt_ratio(ltv_to_cac)}")
     print(f"CAC payback:           {_fmt_float_or_na(cac_payback, ' months')}")
     print()
     print("--- Financial Health ---")
