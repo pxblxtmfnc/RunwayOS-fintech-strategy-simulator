@@ -5,6 +5,10 @@ pydantic
 streamlit
 plotly
 
+# Static image export for docs (used by scripts/generate_readme_assets.py)
+# kaleido requires a headless browser; matplotlib renders directly without one.
+matplotlib
+
 # Development dependencies
 pytest
 ruff
