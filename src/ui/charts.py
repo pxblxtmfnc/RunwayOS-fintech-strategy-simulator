@@ -28,6 +28,8 @@ def cash_runway_chart(forecast: pd.DataFrame) -> go.Figure:
         title=dict(text="Cash Runway", font=dict(size=15, color="#0f172a")),
         xaxis_title="Month",
         yaxis_title="Ending Cash ($)",
+        yaxis_tickprefix="$",
+        yaxis_tickformat=",",
         **_LAYOUT_DEFAULTS,
     )
     return fig
@@ -58,10 +60,13 @@ def revenue_and_operating_result_chart(forecast: pd.DataFrame) -> go.Figure:
     )
     fig.update_layout(
         title=dict(
-            text="Revenue & Operating Result", font=dict(size=15, color="#0f172a")
+            text="Monthly Revenue & Operating Result",
+            font=dict(size=15, color="#0f172a"),
         ),
         xaxis_title="Month",
         yaxis_title="Amount ($)",
+        yaxis_tickprefix="$",
+        yaxis_tickformat=",",
         **_LAYOUT_DEFAULTS,
     )
     return fig
@@ -81,9 +86,10 @@ def customer_growth_chart(forecast: pd.DataFrame) -> go.Figure:
         )
     )
     fig.update_layout(
-        title=dict(text="Customer Growth", font=dict(size=15, color="#0f172a")),
+        title=dict(text="Customer Base Growth", font=dict(size=15, color="#0f172a")),
         xaxis_title="Month",
-        yaxis_title="Ending Customers",
+        yaxis_title="Active Subscribers",
+        yaxis_tickformat=",",
         **_LAYOUT_DEFAULTS,
     )
     return fig
@@ -122,6 +128,8 @@ def build_cumulative_performance_chart(forecast: pd.DataFrame) -> go.Figure:
         ),
         xaxis_title="Month",
         yaxis_title="Cumulative Amount ($)",
+        yaxis_tickprefix="$",
+        yaxis_tickformat=",",
         **_LAYOUT_DEFAULTS,
     )
     return fig
@@ -139,9 +147,11 @@ def scenario_ending_cash_chart(comparison: pd.DataFrame) -> go.Figure:
         )
     )
     fig.update_layout(
-        title=dict(text="Scenario — Ending Cash", font=dict(size=15, color="#0f172a")),
+        title=dict(text="Ending Cash by Scenario", font=dict(size=15, color="#0f172a")),
         xaxis_title="Scenario",
         yaxis_title="Ending Cash ($)",
+        yaxis_tickprefix="$",
+        yaxis_tickformat=",",
         showlegend=False,
         **_LAYOUT_DEFAULTS,
     )
@@ -161,10 +171,12 @@ def scenario_funding_required_chart(comparison: pd.DataFrame) -> go.Figure:
     )
     fig.update_layout(
         title=dict(
-            text="Scenario — Funding Required", font=dict(size=15, color="#0f172a")
+            text="Funding Required by Scenario", font=dict(size=15, color="#0f172a")
         ),
         xaxis_title="Scenario",
         yaxis_title="Funding Required ($)",
+        yaxis_tickprefix="$",
+        yaxis_tickformat=",",
         showlegend=False,
         **_LAYOUT_DEFAULTS,
     )

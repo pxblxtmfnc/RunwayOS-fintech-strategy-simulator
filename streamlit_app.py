@@ -56,6 +56,12 @@ st.markdown(
     font-weight: 700;
     color: #1e293b;
 }
+.kpi-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 6px;
+    line-height: 1.4;
+}
 .hero-title {
     font-size: 34px;
     font-weight: 800;
@@ -76,6 +82,7 @@ st.markdown(
 .memo-block {
     background: #f8f9fc;
     border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
     border-radius: 8px;
     padding: 24px 28px;
     font-family: "Courier New", Courier, monospace;
@@ -114,6 +121,10 @@ tab_overview, tab_forecast, tab_scenarios, tab_memo = st.tabs(
 # Render custom scenario controls first so their state is available before
 # the comparison is computed (Streamlit evaluates all tab blocks in order).
 with tab_scenarios:
+    st.caption(
+        "Compare how different strategic choices affect runway, "
+        "funding needs, and cash position."
+    )
     custom_scenario = render_custom_scenario_controls(inputs)
 
 scenarios = get_demo_scenarios()
@@ -125,6 +136,10 @@ insights = generate_strategy_insights(comparison)
 memo = generate_strategy_memo(inputs.company_name, comparison, insights)
 
 with tab_overview:
+    st.caption(
+        "High-level financial health metrics and strategic signals "
+        "based on your current inputs."
+    )
     render_key_metrics(
         runway=runway,
         funding_required=funding_required,
@@ -137,6 +152,10 @@ with tab_overview:
     render_strategy_insights(insights)
 
 with tab_forecast:
+    st.caption(
+        f"Monthly simulation across your "
+        f"{inputs.projection_months}-month forecast horizon."
+    )
     render_forecast_charts(forecast)
     st.markdown("---")
     render_forecast_table(forecast)
