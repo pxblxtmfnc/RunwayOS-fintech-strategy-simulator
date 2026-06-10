@@ -90,19 +90,19 @@ def _executive_summary(company_name: str, df: pd.DataFrame) -> str:
         cash = float(base["ending_cash"])
         if funding > 0:
             lines.append(
-                f"The Base Case requires ${funding:,.0f} in external funding "
-                f"and ends the forecast with ${cash:,.0f} in cash."
+                f"The Base Case requires {_fmt_currency(funding)} in external funding "
+                f"and ends the forecast with {_fmt_currency(cash)} in cash."
             )
         else:
             lines.append(
                 f"The Base Case is self-sustaining with no external funding required, "
-                f"ending the forecast at ${cash:,.0f} in cash."
+                f"ending the forecast at {_fmt_currency(cash)} in cash."
             )
 
     best_cash_row = df.loc[df["ending_cash"].idxmax()]
     lines.append(
         f"{best_cash_row['scenario']} delivers the strongest cash outcome "
-        f"at ${float(best_cash_row['ending_cash']):,.0f}."
+        f"at {_fmt_currency(float(best_cash_row['ending_cash']))}."
     )
 
     lines.append("")
@@ -119,14 +119,16 @@ def _scenario_takeaways(df: pd.DataFrame) -> str:
         row = _get_row(df, name)
         if row is None:
             continue
+        cash = _fmt_currency(float(row["ending_cash"]))
+        funding = _fmt_currency(float(row["funding_required"]))
+        runway = _fmt_month(row["runway_month"], "Exceeds horizon")
+        break_even = _fmt_month(row["sustainable_break_even_month"], "Not reached")
         lines.append(f"  {name}")
-        lines.append(f"    Ending cash:      ${float(row['ending_cash']):,.0f}")
+        lines.append(f"    Ending cash:      {cash}")
         lines.append(f"    Ending customers: {int(float(row['ending_customers'])):,}")
-        lines.append(f"    Funding required: ${float(row['funding_required']):,.0f}")
-        lines.append(f"    Runway:           {_fmt_month(row['runway_month'])}")
-        lines.append(
-            f"    Break-even:       {_fmt_month(row['sustainable_break_even_month'])}"
-        )
+        lines.append(f"    Funding required: {funding}")
+        lines.append(f"    Runway:           {runway}")
+        lines.append(f"    Break-even:       {break_even}")
         lines.append(f"    LTV/CAC:          {_fmt_ratio(row['ltv_to_cac'])}")
         lines.append("")
 
@@ -179,17 +181,24 @@ def _get_row(df: pd.DataFrame, name: str) -> pd.Series | None:
     return df.loc[mask].iloc[0] if mask.any() else None
 
 
-def _fmt_month(value: object) -> str:
-    """Return 'Month N' for a finite number, or 'N/A' for None/NaN."""
+def _fmt_currency(value: float) -> str:
+    """Return '$x,xxx' or '-$x,xxx' (sign before symbol) for negative values."""
+    if value < 0:
+        return f"-${abs(value):,.0f}"
+    return f"${value:,.0f}"
+
+
+def _fmt_month(value: object, fallback: str = "N/A") -> str:
+    """Return 'Month N' for a finite number, or fallback for None/NaN."""
     if value is None:
-        return "N/A"
+        return fallback
     try:
         f = float(value)  # type: ignore[arg-type]
         if f != f:  # NaN check
-            return "N/A"
+            return fallback
         return f"Month {int(f)}"
     except (TypeError, ValueError):
-        return "N/A"
+        return fallback
 
 
 def _fmt_ratio(value: object) -> str:

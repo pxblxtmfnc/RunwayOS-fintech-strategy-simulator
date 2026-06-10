@@ -5,7 +5,12 @@ import pytest
 
 from src.data.demo import get_demo_business_inputs
 from src.engine.scenarios import compare_scenarios, get_demo_scenarios
-from src.strategy.memo import REQUIRED_COLUMNS, generate_strategy_memo
+from src.strategy.memo import (
+    REQUIRED_COLUMNS,
+    _fmt_currency,
+    _fmt_month,
+    generate_strategy_memo,
+)
 from src.strategy.rules import generate_strategy_insights
 
 _SECTION_HEADINGS = [
@@ -226,6 +231,64 @@ def test_novapay_demo_memo_includes_company_name():
     insights = generate_strategy_insights(comparison)
     memo = generate_strategy_memo(base.company_name, comparison, insights)
     assert base.company_name in memo
+
+
+# ---------------------------------------------------------------------------
+# Formatting helpers
+# ---------------------------------------------------------------------------
+
+
+def test_fmt_currency_positive():
+    assert _fmt_currency(1234.0) == "$1,234"
+
+
+def test_fmt_currency_zero():
+    assert _fmt_currency(0.0) == "$0"
+
+
+def test_fmt_currency_negative_sign_before_symbol():
+    assert _fmt_currency(-1234.0) == "-$1,234"
+    assert not _fmt_currency(-1234.0).startswith("$-")
+
+
+def test_fmt_month_none_runway_returns_exceeds_horizon():
+    assert _fmt_month(None, "Exceeds horizon") == "Exceeds horizon"
+
+
+def test_fmt_month_nan_runway_returns_exceeds_horizon():
+    assert _fmt_month(float("nan"), "Exceeds horizon") == "Exceeds horizon"
+
+
+def test_fmt_month_none_break_even_returns_not_reached():
+    assert _fmt_month(None, "Not reached") == "Not reached"
+
+
+def test_fmt_month_finite_value():
+    assert _fmt_month(6) == "Month 6"
+
+
+# ---------------------------------------------------------------------------
+# Scenario takeaways formatting
+# ---------------------------------------------------------------------------
+
+
+def test_scenario_takeaways_uses_exceeds_horizon_for_missing_runway():
+    df = _make_df(_make_row("Base Case", runway_month=None))
+    memo = generate_strategy_memo("Acme", df, [])
+    assert "Exceeds horizon" in memo
+
+
+def test_scenario_takeaways_uses_not_reached_for_missing_break_even():
+    df = _make_df(_make_row("Base Case", sustainable_break_even_month=None))
+    memo = generate_strategy_memo("Acme", df, [])
+    assert "Not reached" in memo
+
+
+def test_scenario_takeaways_negative_cash_formats_correctly():
+    df = _make_df(_make_row("Base Case", ending_cash=-50_000.0))
+    memo = generate_strategy_memo("Acme", df, [])
+    assert "-$50,000" in memo
+    assert "$-50,000" not in memo
 
 
 def test_novapay_demo_memo_mentions_all_named_scenarios():
