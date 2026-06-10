@@ -1,5 +1,12 @@
 """Presentation formatting helpers for the RunwayOS Streamlit UI."""
 
+import pandas as pd
+
+
+def dataframe_to_csv_bytes(df: pd.DataFrame) -> bytes:
+    """Return a DataFrame serialised as UTF-8 encoded CSV bytes, without the index."""
+    return df.to_csv(index=False).encode("utf-8")
+
 
 def fmt_currency(value: float) -> str:
     """Return '$x,xxx.xx' or '-$x,xxx.xx' for negative values."""

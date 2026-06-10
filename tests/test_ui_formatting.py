@@ -2,9 +2,11 @@
 
 import math
 
+import pandas as pd
 import pytest
 
 from src.ui.formatting import (
+    dataframe_to_csv_bytes,
     fmt_currency,
     fmt_float_or_na,
     fmt_month_or,
@@ -93,3 +95,33 @@ class TestIntOrNone:
 
     def test_int(self):
         assert int_or_none(12) == 12
+
+
+class TestDataframeToCsvBytes:
+    def _sample_df(self) -> pd.DataFrame:
+        return pd.DataFrame({"month": [1, 2], "revenue": [1000.0, 1100.0]})
+
+    def test_returns_bytes(self):
+        result = dataframe_to_csv_bytes(self._sample_df())
+        assert isinstance(result, bytes)
+
+    def test_utf8_encoded(self):
+        result = dataframe_to_csv_bytes(self._sample_df())
+        decoded = result.decode("utf-8")
+        assert "month" in decoded
+        assert "revenue" in decoded
+
+    def test_contains_expected_columns(self):
+        df = pd.DataFrame({"a": [1], "b": [2], "c": [3]})
+        decoded = dataframe_to_csv_bytes(df).decode("utf-8")
+        header = decoded.splitlines()[0]
+        assert header == "a,b,c"
+
+    def test_no_index_column(self):
+        df = pd.DataFrame({"x": [10, 20]})
+        decoded = dataframe_to_csv_bytes(df).decode("utf-8")
+        assert decoded.startswith("x")
+
+    def test_empty_dataframe(self):
+        result = dataframe_to_csv_bytes(pd.DataFrame())
+        assert isinstance(result, bytes)

@@ -16,6 +16,7 @@ from src.ui.charts import (
     scenario_funding_required_chart,
 )
 from src.ui.formatting import (
+    dataframe_to_csv_bytes,
     fmt_currency,
     fmt_float_or_na,
     fmt_month_or,
@@ -294,6 +295,13 @@ def render_forecast_table(forecast: pd.DataFrame, rows: int = 12) -> None:
         hide_index=True,
     )
 
+    st.download_button(
+        label="Download Forecast CSV",
+        data=dataframe_to_csv_bytes(forecast),
+        file_name="runwayos_forecast.csv",
+        mime="text/csv",
+    )
+
 
 def render_scenario_comparison(comparison: pd.DataFrame) -> None:
     """Render the scenario comparison table."""
@@ -322,6 +330,13 @@ def render_scenario_comparison(comparison: pd.DataFrame) -> None:
     )
 
     st.dataframe(display, width="stretch", hide_index=True)
+
+    st.download_button(
+        label="Download Scenario Comparison CSV",
+        data=dataframe_to_csv_bytes(comparison),
+        file_name="runwayos_scenario_comparison.csv",
+        mime="text/csv",
+    )
 
 
 def render_scenario_charts(comparison: pd.DataFrame) -> None:

@@ -1,9 +1,19 @@
 """Tests for the build_business_inputs helper in UI components."""
 
+from unittest.mock import patch
+
+import pandas as pd
 import pytest
 from pydantic import ValidationError
 
-from src.ui.components import build_business_inputs
+from src.data.demo import get_demo_business_inputs
+from src.engine.forecast import FORECAST_COLUMNS, generate_monthly_forecast
+from src.engine.scenarios import compare_scenarios, get_demo_scenarios
+from src.ui.components import (
+    build_business_inputs,
+    render_forecast_table,
+    render_scenario_comparison,
+)
 
 _VALID_KWARGS = dict(
     company_name="Test Co",
@@ -66,3 +76,112 @@ def test_build_business_inputs_churn_100_pct_is_valid():
 def test_build_business_inputs_zero_churn_is_valid():
     bi = build_business_inputs(**{**_VALID_KWARGS, "churn_pct": 0.0})
     assert bi.monthly_churn == pytest.approx(0.0)
+
+
+_ST_PATCH_TARGETS = [
+    "src.ui.components.st.subheader",
+    "src.ui.components.st.dataframe",
+    "src.ui.components.st.download_button",
+]
+
+
+class TestRenderForecastTableDownload:
+    def _forecast(self) -> pd.DataFrame:
+        inputs = get_demo_business_inputs()
+        return generate_monthly_forecast(inputs)
+
+    def test_download_button_called_once(self):
+        forecast = self._forecast()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_forecast_table(forecast)
+            mock_btn.assert_called_once()
+
+    def test_download_button_filename(self):
+        forecast = self._forecast()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_forecast_table(forecast)
+            _, kwargs = mock_btn.call_args
+            assert kwargs["file_name"] == "runwayos_forecast.csv"
+
+    def test_download_button_data_is_bytes(self):
+        forecast = self._forecast()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_forecast_table(forecast)
+            _, kwargs = mock_btn.call_args
+            assert isinstance(kwargs["data"], bytes)
+
+    def test_download_button_csv_contains_forecast_columns(self):
+        forecast = self._forecast()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_forecast_table(forecast)
+            _, kwargs = mock_btn.call_args
+            header = kwargs["data"].decode("utf-8").splitlines()[0]
+            for col in FORECAST_COLUMNS:
+                assert col in header
+
+
+class TestRenderScenarioComparisonDownload:
+    def _comparison(self) -> pd.DataFrame:
+        inputs = get_demo_business_inputs()
+        scenarios = get_demo_scenarios()
+        return compare_scenarios(inputs, scenarios)
+
+    def test_download_button_called_once(self):
+        comparison = self._comparison()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_scenario_comparison(comparison)
+            mock_btn.assert_called_once()
+
+    def test_download_button_filename(self):
+        comparison = self._comparison()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_scenario_comparison(comparison)
+            _, kwargs = mock_btn.call_args
+            assert kwargs["file_name"] == "runwayos_scenario_comparison.csv"
+
+    def test_download_button_data_is_bytes(self):
+        comparison = self._comparison()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_scenario_comparison(comparison)
+            _, kwargs = mock_btn.call_args
+            assert isinstance(kwargs["data"], bytes)
+
+    def test_download_button_csv_contains_scenario_column(self):
+        comparison = self._comparison()
+        with (
+            patch("src.ui.components.st.subheader"),
+            patch("src.ui.components.st.dataframe"),
+            patch("src.ui.components.st.download_button") as mock_btn,
+        ):
+            render_scenario_comparison(comparison)
+            _, kwargs = mock_btn.call_args
+            header = kwargs["data"].decode("utf-8").splitlines()[0]
+            assert "scenario" in header
