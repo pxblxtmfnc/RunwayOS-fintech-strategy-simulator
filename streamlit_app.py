@@ -15,6 +15,7 @@ from src.engine.scenarios import compare_scenarios, get_demo_scenarios
 from src.strategy.memo import generate_strategy_memo
 from src.strategy.rules import generate_strategy_insights
 from src.ui.components import (
+    render_custom_scenario_controls,
     render_forecast_charts,
     render_forecast_table,
     render_hero,
@@ -94,10 +95,6 @@ if inputs is None:
     st.stop()
 
 forecast = generate_monthly_forecast(inputs)
-scenarios = get_demo_scenarios()
-comparison = compare_scenarios(inputs, scenarios)
-insights = generate_strategy_insights(comparison)
-memo = generate_strategy_memo(inputs.company_name, comparison, insights)
 
 runway = calculate_runway(forecast)
 funding_required = calculate_funding_required(forecast)
@@ -113,6 +110,19 @@ st.divider()
 tab_overview, tab_forecast, tab_scenarios, tab_memo = st.tabs(
     ["Overview", "Forecast", "Scenarios", "Strategy Memo"]
 )
+
+# Render custom scenario controls first so their state is available before
+# the comparison is computed (Streamlit evaluates all tab blocks in order).
+with tab_scenarios:
+    custom_scenario = render_custom_scenario_controls(inputs)
+
+scenarios = get_demo_scenarios()
+if custom_scenario is not None:
+    scenarios = scenarios + [custom_scenario]
+
+comparison = compare_scenarios(inputs, scenarios)
+insights = generate_strategy_insights(comparison)
+memo = generate_strategy_memo(inputs.company_name, comparison, insights)
 
 with tab_overview:
     render_key_metrics(

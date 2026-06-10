@@ -7,6 +7,7 @@ import streamlit as st
 from pydantic import ValidationError
 
 from src.domain.models import BusinessInputs
+from src.engine.scenarios import Scenario, ScenarioAdjustments
 from src.ui.charts import (
     build_cumulative_performance_chart,
     cash_runway_chart,
@@ -385,3 +386,165 @@ def render_company_overview(
     col2.metric("Starting Cash", fmt_currency(starting_cash))
     col3.metric("Starting Customers", f"{starting_customers:,}")
     st.caption(f"Forecast horizon: {projection_months} months")
+
+
+def build_custom_scenario(
+    base_inputs: BusinessInputs,
+    name: str,
+    growth_adj_pct: float,
+    churn_adj_pct: float,
+    cac_adj_pct: float,
+    arpu_adj_pct: float,
+    fixed_costs_adj_pct: float,
+    gross_margin_adj_pct: float,
+) -> tuple[Scenario, list[str]]:
+    """Build a custom Scenario by applying percentage adjustments to base_inputs.
+
+    Multiplier adjustments (growth, churn, CAC, ARPU, fixed costs):
+        new_value = base_value * (1 + adj_pct / 100)
+    Gross margin uses an additive adjustment:
+        new_gross_margin = base_gross_margin + adj_pct / 100
+
+    Results are clamped to valid BusinessInputs bounds. Returns the Scenario and
+    a list of warning strings for any field that was clamped.
+    A blank name defaults to "Custom Scenario".
+    """
+    warnings: list[str] = []
+
+    new_marketing = base_inputs.monthly_marketing_spend * (1.0 + growth_adj_pct / 100.0)
+    new_churn = base_inputs.monthly_churn * (1.0 + churn_adj_pct / 100.0)
+    new_cac = base_inputs.cac * (1.0 + cac_adj_pct / 100.0)
+    new_arpu = base_inputs.monthly_arpu * (1.0 + arpu_adj_pct / 100.0)
+    new_payroll = base_inputs.monthly_payroll * (1.0 + fixed_costs_adj_pct / 100.0)
+    new_opex = base_inputs.other_monthly_opex * (1.0 + fixed_costs_adj_pct / 100.0)
+    new_gross_margin = base_inputs.gross_margin + gross_margin_adj_pct / 100.0
+
+    if new_churn < 0.0:
+        warnings.append("Churn adjustment clamped: result was negative, set to 0%.")
+        new_churn = 0.0
+    elif new_churn > 1.0:
+        warnings.append("Churn adjustment clamped: result exceeded 100%, set to 100%.")
+        new_churn = 1.0
+
+    if new_cac <= 0.0:
+        warnings.append("CAC clamped: non-positive result, set to $0.01.")
+        new_cac = 0.01
+
+    if new_arpu < 0.0:
+        warnings.append("ARPU adjustment clamped: result was negative, set to $0.")
+        new_arpu = 0.0
+
+    if new_marketing < 0.0:
+        warnings.append("Growth adjustment clamped: marketing spend set to $0.")
+        new_marketing = 0.0
+
+    if new_payroll < 0.0:
+        warnings.append("Fixed costs adjustment clamped: payroll set to $0.")
+        new_payroll = 0.0
+
+    if new_opex < 0.0:
+        warnings.append("Fixed costs adjustment clamped: other OpEx set to $0.")
+        new_opex = 0.0
+
+    if new_gross_margin < 0.0:
+        warnings.append("Gross margin clamped: negative result, set to 0%.")
+        new_gross_margin = 0.0
+    elif new_gross_margin > 1.0:
+        warnings.append("Gross margin clamped: result exceeded 100%, set to 100%.")
+        new_gross_margin = 1.0
+
+    safe_name = name.strip() or "Custom Scenario"
+
+    return (
+        Scenario(
+            name=safe_name,
+            description="User-defined custom scenario.",
+            adjustments=ScenarioAdjustments(
+                monthly_churn=new_churn,
+                cac=new_cac,
+                monthly_marketing_spend=new_marketing,
+                monthly_arpu=new_arpu,
+                gross_margin=new_gross_margin,
+                monthly_payroll=new_payroll,
+                other_monthly_opex=new_opex,
+            ),
+        ),
+        warnings,
+    )
+
+
+def render_custom_scenario_controls(base_inputs: BusinessInputs) -> Scenario | None:
+    """Render the Custom Scenario expander in the Scenarios tab.
+
+    Returns a Scenario when the custom scenario is enabled, else None.
+    Warnings are displayed inline via st.warning for any clamped values.
+    """
+    with st.expander("Custom Scenario"):
+        enabled = st.checkbox("Include custom scenario", value=False)
+        if not enabled:
+            return None
+
+        name = st.text_input("Scenario Name", value="Custom Scenario")
+
+        st.markdown("**Assumption Adjustments** *(% change from base)*")
+        col1, col2 = st.columns(2)
+        with col1:
+            growth_adj = st.number_input(
+                "Growth Adjustment (%)",
+                value=0.0,
+                step=5.0,
+                format="%.1f",
+                help="Monthly marketing spend multiplied by (1 + adj/100).",
+            )
+            churn_adj = st.number_input(
+                "Churn Adjustment (%)",
+                value=0.0,
+                step=5.0,
+                format="%.1f",
+                help="Monthly churn rate multiplied by (1 + adj/100).",
+            )
+            cac_adj = st.number_input(
+                "CAC Adjustment (%)",
+                value=0.0,
+                step=5.0,
+                format="%.1f",
+                help="Customer acquisition cost multiplied by (1 + adj/100).",
+            )
+        with col2:
+            arpu_adj = st.number_input(
+                "ARPU Adjustment (%)",
+                value=0.0,
+                step=5.0,
+                format="%.1f",
+                help="Monthly ARPU multiplied by (1 + adj/100).",
+            )
+            fixed_costs_adj = st.number_input(
+                "Fixed Costs Adjustment (%)",
+                value=0.0,
+                step=5.0,
+                format="%.1f",
+                help="Payroll and other OpEx multiplied by (1 + adj/100).",
+            )
+            gross_margin_adj = st.number_input(
+                "Gross Margin Adjustment (%)",
+                value=0.0,
+                step=1.0,
+                format="%.1f",
+                help="Gross margin shifted by adj/100 (e.g. +3 raises 70% → 73%).",
+            )
+
+        scenario, scenario_warnings = build_custom_scenario(
+            base_inputs,
+            name,
+            growth_adj,
+            churn_adj,
+            cac_adj,
+            arpu_adj,
+            fixed_costs_adj,
+            gross_margin_adj,
+        )
+
+        for warning in scenario_warnings:
+            st.warning(warning)
+
+        return scenario
